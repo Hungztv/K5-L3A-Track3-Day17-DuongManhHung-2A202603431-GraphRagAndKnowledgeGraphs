@@ -12,7 +12,7 @@ import json
 import math
 import os
 import re
-from collections import Counter
+from collections import Counter, defaultdict
 from functools import lru_cache
 
 from . import config
@@ -63,8 +63,23 @@ class BM25:
                                          / (tf(q,D) + k1 * (1 - b + b * |D| / avgdl))
         Tokens missing from the vocabulary contribute 0.
         """
-        # Part 2 — TODO: implement the BM25 formula above
-        raise NotImplementedError("TODO(Part 2): implement the BM25 formula above")
+        out: list[float] = []
+        for i, tf_doc in enumerate(self.tf):
+            dl = self.len[i]
+            if dl == 0:
+                out.append(0.0)
+                continue
+            norm = self.k1 * (1.0 - self.b + self.b * dl / self.avgdl)
+            s = 0.0
+            for q in query:
+                idf = self.idf.get(q)
+                if idf is None:
+                    continue
+                tf = tf_doc.get(q, 0)
+                if tf > 0:
+                    s += idf * tf * (self.k1 + 1.0) / (tf + norm)
+            out.append(s)
+        return out
 
     def top(self, query: list[str], k: int) -> list[tuple[int, float]]:
         s = self.scores(query)
@@ -77,8 +92,11 @@ def rrf(rankings: list[list[int]], k: int = 60) -> list[tuple[int, float]]:
 
     Returns [(id, fused_score)] sorted by score, highest first. Rank starts at 1.
     """
-    # Part 2 — TODO: sum 1/(k+rank) over the lists
-    raise NotImplementedError("TODO(Part 2): sum 1/(k+rank) over the lists")
+    fused: dict[int, float] = defaultdict(float)
+    for ranking in rankings:
+        for rank, doc_id in enumerate(ranking, start=1):
+            fused[doc_id] += 1.0 / (k + rank)
+    return sorted(fused.items(), key=lambda x: -x[1])
 
 
 # ------------------------------------------------------------------ embeddings (optional)

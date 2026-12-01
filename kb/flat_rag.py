@@ -10,7 +10,7 @@ from __future__ import annotations
 
 import sys
 
-from . import llm
+from . import config, llm
 from .retriever import get_retriever
 
 ANSWER_SYSTEM = """You answer questions about the Graph Nexus JavaScript SDK using ONLY the provided context.
@@ -27,6 +27,8 @@ def format_chunks(chunks: list[dict]) -> str:
 
 
 def generate(question: str, context: str, max_tokens: int = 500) -> str:
+    if "allam" in config.MODEL_STRONG:
+        context = context[:8000]
     prompt = f"Context:\n{context}\n\nQuestion: {question}\n\nAnswer:"
     return llm.chat(prompt, system=ANSWER_SYSTEM, tier="strong", max_tokens=max_tokens).strip()
 

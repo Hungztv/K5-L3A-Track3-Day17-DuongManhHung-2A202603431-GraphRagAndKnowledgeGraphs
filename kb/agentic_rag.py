@@ -90,7 +90,7 @@ def judge(question: str, evidence: dict[str, dict], history: list[dict]) -> dict
         f"Previous actions:\n{hist_str}\n\n"
         f"Evidence so far:\n{_context(evidence) or '(empty)'}"
     )
-    raw = llm.chat(prompt, system=JUDGE_SYSTEM, tier="fast", max_tokens=250)
+    raw = llm.chat(prompt, system=JUDGE_SYSTEM, tier="fast", max_tokens=450)
     data = llm.parse_json(raw, default={})
     if not isinstance(data, dict):
         data = {}

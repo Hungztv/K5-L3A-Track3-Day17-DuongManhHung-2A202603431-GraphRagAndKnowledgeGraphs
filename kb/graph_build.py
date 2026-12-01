@@ -121,7 +121,7 @@ def extract_triples(page: dict) -> list[dict]:
     relation in RELATIONS, non-empty head/tail, evidence_ok(...) True. Unknown types become
     "Feature". Add "source": page slug to every triple."""
     prompt = f"Title: {page['title']}\nSlug: {page['slug']}\n\n{page['markdown'][:4000]}"
-    raw = llm.chat(prompt, system=EXTRACT_SYSTEM, tier="strong", max_tokens=900)
+    raw = llm.chat(prompt, system=EXTRACT_SYSTEM, tier="strong", max_tokens=1200)
     items = llm.parse_json(raw, default=[])
     if not isinstance(items, list):
         return []

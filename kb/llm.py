@@ -172,10 +172,11 @@ def _openai(model: str, system: str, prompt: str, max_tokens: int) -> tuple[str,
     from openai import OpenAI
 
     client = OpenAI(base_url=os.getenv("OPENAI_BASE_URL") or None)
-    resp = client.chat.completions.create(
-        # Newer OpenAI models take max_completion_tokens and reject a custom temperature.
-        model=model, max_completion_tokens=max_tokens,
-        messages=[{"role": "system", "content": system}, {"role": "user", "content": prompt}])
+    kwargs = {"model": model, "max_completion_tokens": max_tokens,
+              "messages": [{"role": "system", "content": system}, {"role": "user", "content": prompt}]}
+    if "gpt-oss" in model:
+        kwargs["reasoning_effort"] = "low"
+    resp = client.chat.completions.create(**kwargs)
     u = resp.usage
     return resp.choices[0].message.content or "", u.prompt_tokens, u.completion_tokens
 

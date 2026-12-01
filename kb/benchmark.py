@@ -76,7 +76,7 @@ def judge(q: dict, answer: str) -> dict:
         f"Reference answer: {expected}\n\n"
         f"Candidate answer: {answer}"
     )
-    raw = llm.chat(prompt, system=JUDGE_SYSTEM, tier="strong", max_tokens=250)
+    raw = llm.chat(prompt, system=JUDGE_SYSTEM, tier="strong", max_tokens=450)
     data = llm.parse_json(raw, default={})
     if not isinstance(data, dict):
         data = {}
